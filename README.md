@@ -1,6 +1,6 @@
 # Un petit Oui
 
-Carte animée pour inviter quelqu'un à un date.
+Carte animée de Noël pour inviter quelqu'un à un date, avec des flocons qui tombent doucement.
 
 - Page d'accueil : un formulaire crée la carte (prénom, petit mot, jour, heure, lieu) et un aperçu en direct.
 - Le lien contient tout : pas de serveur, pas de base de données, aucune inscription.

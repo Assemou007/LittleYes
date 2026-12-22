@@ -3,10 +3,11 @@
 export const BRAND = "Un petit Oui";
 export const BRAND_TAGLINE = "Une invitation qui vient du cœur";
 
-export const QUESTION = "Tu voudrais bien qu'on se retrouve pour un date ?";
+export const QUESTION =
+  "Tu voudrais bien qu'on se retrouve pour un date de Noël ?";
 
 export const DEFAULT_MESSAGE =
-  "Il y a quelqu'un qui me fait sourire un peu plus que les autres. Devine qui…";
+  "Cette année, mon plus beau cadeau, ce serait un moment avec toi. Devine quoi…";
 
 export const MESSAGE_MAX = 320;
 
@@ -32,5 +33,6 @@ export function noLabel(clicks) {
   return NO_LABELS[clicks];
 }
 
-export const DATE_PLACEHOLDER = "Le petit café près de la gare";
-export const MESSAGE_PLACEHOLDER = "J'ai un petit quelque chose à te demander…";
+export const DATE_PLACEHOLDER = "Le petit café près du marché de Noël";
+export const MESSAGE_PLACEHOLDER =
+  "Un petit cadeau avant l'heure : une question pour toi…";

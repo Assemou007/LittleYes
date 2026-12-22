@@ -29,7 +29,7 @@ function EnvelopeStep({ invite, onOpen }) {
         <span aria-hidden="true">♥</span>
         {invite.sender
           ? `De la part de ${invite.sender}`
-          : "Quelque chose t'attend"}
+          : "Une lettre au pied du sapin"}
         <span aria-hidden="true">♥</span>
         <span className="eyebrow-rule eyebrow-rule--right" aria-hidden="true" />
       </p>

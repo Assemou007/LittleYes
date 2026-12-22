@@ -82,7 +82,7 @@ export default function YesReveal({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.28, duration: 0.5 }}
       >
-        Tu viens de faire ma journée, {invite.recipient}.
+        Tu viens de m'offrir le plus beau cadeau avant l'heure, {invite.recipient}.
       </motion.p>
 
       {details ? (
@@ -92,7 +92,7 @@ export default function YesReveal({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="date-ticket__label">Notre date</p>
+          <p className="date-ticket__label">Notre date de Noël</p>
           {when && (
             <div className="date-ticket__row">
               <span className="date-ticket__key">Quand</span>

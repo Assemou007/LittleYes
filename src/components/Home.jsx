@@ -86,8 +86,9 @@ export default function Home({ onCreate, autoFocus = false }) {
             variants={item}
             className="mt-5 max-w-xl text-[0.95rem] leading-7 text-cream-100/70"
           >
-            Crée une carte animée pour inviter quelqu'un à un date. Un prénom,
-            quelques mots, un lien à envoyer. À elle ou à lui de répondre…
+            Crée une carte animée pour inviter quelqu'un à un date de Noël. Un
+            prénom, quelques mots, un lien à envoyer. À elle ou à lui de
+            répondre…
           </motion.p>
 
           <motion.form

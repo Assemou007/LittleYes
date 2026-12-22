@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Background from "./components/Background.jsx";
 import Experience from "./components/Experience.jsx";
-import FloatingHearts from "./components/FloatingHearts.jsx";
+import Snowfall from "./components/Snowfall.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./components/Home.jsx";
 import Topbar from "./components/Topbar.jsx";
@@ -81,7 +81,7 @@ export default function App() {
   return (
     <div className="site-shell">
       <Background />
-      <FloatingHearts />
+      <Snowfall />
       <Topbar music={music} />
 
       <main className="relative z-10 flex flex-1 flex-col">

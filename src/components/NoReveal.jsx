@@ -53,8 +53,8 @@ export default function NoReveal({ invite, onReplay, onYes, onEdit }) {
       >
         <p className="no-note__label">Petit mot</p>
         <p className="no-note__text">
-          Pas de rancune, promis. L'invitation reste dans un coin de ma poche,
-          au cas où tu changes d'avis.
+          Pas de rancune, promis. L'invitation reste sous le sapin, au cas où tu
+          changes d'avis.
         </p>
       </motion.div>
 
