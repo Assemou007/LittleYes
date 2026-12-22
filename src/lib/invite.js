@@ -1,9 +1,22 @@
-// Tout le contenu de l'invitation tient dans le lien : aucun serveur, aucune base de données.
+// Tout le contenu de l'invitation tient dans le lien.
+// Seul l'e-mail de l'expéditeur (facultatif) est gardé par les fonctions Vercel, sous un code court.
 
 import { themeId } from "./content.js";
 
+const CODE_RE = /^[23456789abcdefghjkmnpqrstuvwxyz]{12}$/;
+
 export function cleanField(value, max = 60) {
   return (value || "").trim().replace(/\s+/g, " ").slice(0, max);
+}
+
+export function cleanEmail(value) {
+  const email = cleanField(value, 80).toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : "";
+}
+
+export function cleanCode(value) {
+  const code = (value || "").trim().toLowerCase();
+  return CODE_RE.test(code) ? code : "";
 }
 
 export function cleanMessage(value) {
@@ -21,6 +34,7 @@ export function makeInviteLink(invite) {
   const params = url.searchParams;
   params.set("pour", invite.recipient);
   if (invite.sender) params.set("de", invite.sender);
+  if (invite.code) params.set("cle", invite.code);
   if (invite.message) params.set("mot", invite.message);
   if (invite.day) params.set("jour", invite.day);
   if (invite.time) params.set("heure", invite.time);
@@ -42,6 +56,7 @@ export function readInviteFromUrl() {
   return {
     recipient,
     sender: cleanField(params.get("de"), 45),
+    code: cleanCode(params.get("cle")),
     message: cleanMessage(params.get("mot")),
     day,
     time,

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { makeInviteLink, makeWhatsAppLink } from "../lib/invite.js";
 import { BRAND } from "../lib/content.js";
-import { responsesEnabled } from "../lib/respond.js";
+import { responsesEnabledFor } from "../lib/respond.js";
 
 function WhatsAppIcon() {
   return (
@@ -176,12 +176,12 @@ export default function SharePanel({ invite, onEdit }) {
       </div>
 
       <p className="share-panel__note">
-        Tout est contenu dans le lien : aucune donnée n'est enregistrée sur un
-        serveur.
+        La carte tient dans le lien. Seule votre adresse e-mail, si vous l'avez
+        donnée, est gardée sur le serveur pour recevoir la réponse.
       </p>
-      {responsesEnabled && (
+      {responsesEnabledFor(invite) && (
         <p className="share-panel__note">
-          Les réponses « Oui » et « Non » vous seront transmises.
+          Les réponses « Oui » et « Non » vous seront transmises par e-mail.
         </p>
       )}
     </div>

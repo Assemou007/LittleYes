@@ -7,7 +7,8 @@ import {
   THEME_LIST,
   getTheme,
 } from "../lib/content.js";
-import { cleanField, cleanMessage } from "../lib/invite.js";
+import { cleanEmail, cleanField, cleanMessage } from "../lib/invite.js";
+import { registerEmail } from "../lib/respond.js";
 
 const container = {
   hidden: {},
@@ -34,6 +35,9 @@ export default function Home({
   const theme = getTheme(themeKey);
   const [recipient, setRecipient] = useState("");
   const [sender, setSender] = useState("");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [emailError, setEmailError] = useState("");
   const [message, setMessage] = useState("");
   const [day, setDay] = useState("");
   const [time, setTime] = useState("");
@@ -55,14 +59,31 @@ export default function Home({
     if (autoFocus) inputRef.current?.focus();
   }, [autoFocus]);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (busy) return;
     const cleanRecipient = cleanField(recipient, 45);
     if (!cleanRecipient) {
       inputRef.current?.focus();
       return;
     }
-    onCreate({ ...previewInvite, recipient: cleanRecipient });
+    const cleanAddress = cleanEmail(email);
+    let code = "";
+    if (cleanAddress) {
+      setBusy(true);
+      setEmailError("");
+      try {
+        code = await registerEmail(cleanAddress);
+      } catch {
+        setBusy(false);
+        setEmailError(
+          "Impossible d'enregistrer votre e-mail pour le moment. Réessayez dans un instant.",
+        );
+        return;
+      }
+      setBusy(false);
+    }
+    onCreate({ ...previewInvite, recipient: cleanRecipient, code });
   };
 
   return (
@@ -179,6 +200,36 @@ export default function Home({
             </div>
 
             <div className="field">
+              <label className="field-label" htmlFor="email">
+                Votre e-mail pour recevoir la réponse{" "}
+                <span className="field-optional">facultatif</span>
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                className="field-input"
+                maxLength={80}
+                autoComplete="email"
+                placeholder="vous@exemple.fr"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (emailError) setEmailError("");
+                }}
+              />
+              <p className="field-note">
+                La réponse « Oui » ou « Non » arrivera dans cette boîte. Votre
+                adresse n'apparaît pas dans le lien.
+              </p>
+              {emailError && (
+                <p className="field-note field-note--error" role="alert">
+                  {emailError}
+                </p>
+              )}
+            </div>
+
+            <div className="field">
               <div className="flex items-baseline justify-between gap-3">
                 <label className="field-label" htmlFor="message">
                   Votre message <span className="field-optional">facultatif</span>
@@ -233,12 +284,18 @@ export default function Home({
               personne répond « Oui ».
             </p>
 
-            <button className="btn-primary w-full sm:w-auto" type="submit">
-              Créer mon invitation <span aria-hidden="true">→</span>
+            <button
+              className="btn-primary w-full sm:w-auto"
+              type="submit"
+              disabled={busy}
+            >
+              {busy ? "Création du lien…" : "Créer mon invitation"}{" "}
+              {!busy && <span aria-hidden="true">→</span>}
             </button>
             <p className="mt-4 text-[0.72rem] leading-5 text-cream-100/55">
-              Aucune inscription, aucune donnée enregistrée : tout tient dans le
-              lien.
+              Aucune inscription. La carte tient dans le lien. Seul votre
+              e-mail, si vous le donnez, est gardé sur le serveur pour vous
+              transmettre la réponse.
             </p>
           </motion.form>
         </motion.div>

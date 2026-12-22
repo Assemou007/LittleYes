@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import NoReveal from "./NoReveal.jsx";
 import SharePanel from "./SharePanel.jsx";
 import YesReveal from "./YesReveal.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { NO_LABELS, getTheme, isNoFinal, noLabel } from "../lib/content.js";
-import { responsesEnabled, sendAnswer } from "../lib/respond.js";
+import { responsesEnabledFor, sendAnswer } from "../lib/respond.js";
 
 const ENVELOPE_MS = 1900;
 
@@ -131,7 +131,7 @@ function QuestionStep({ invite, theme, reducedMotion, onYes, onNo }) {
         {hintFor(noClicks)}
       </p>
 
-      {responsesEnabled && (
+      {responsesEnabledFor(invite) && (
         <p className="answer-privacy">
           Ta réponse sera transmise à{" "}
           {invite.sender || "la personne qui t'invite"}.
@@ -150,6 +150,7 @@ export default function Experience({ invite, created, onEdit }) {
   const theme = getTheme(invite.theme);
   const [phase, setPhase] = useState(reducedMotion ? "question" : "envelope");
   const [round, setRound] = useState(0);
+  const sentRef = useRef(false);
 
   useEffect(() => {
     if (phase !== "envelope") return undefined;
@@ -158,16 +159,21 @@ export default function Experience({ invite, created, onEdit }) {
   }, [phase, round]);
 
   const replay = () => {
+    sentRef.current = false;
     setRound((value) => value + 1);
     setPhase(reducedMotion ? "question" : "envelope");
   };
 
   const answerYes = () => {
+    if (sentRef.current) return;
+    sentRef.current = true;
     sendAnswer(invite, "yes");
     setPhase("yes");
   };
 
   const answerNo = () => {
+    if (sentRef.current) return;
+    sentRef.current = true;
     sendAnswer(invite, "no");
     setPhase("no");
   };
