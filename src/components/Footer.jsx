@@ -1,27 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const USDT_ADDRESS = "0x902e5E8751CE7DdF9c7903BB7FB3ed965BbcAfca";
 const MOOV_NUMBER = "0160101460";
-
-function CopyButton({ value, label, copiedLabel, className }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <button type="button" onClick={copy} className={className}>
-      {copied ? copiedLabel : label}
-    </button>
-  );
-}
 
 const LINKS = [
   {
@@ -63,7 +43,112 @@ const LINKS = [
   },
 ];
 
+function CopyButton({ value, label, copiedLabel, className }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <button type="button" onClick={copy} className={className}>
+      {copied ? copiedLabel : label}
+    </button>
+  );
+}
+
+function DonationModal({ open, onClose }) {
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e) {
+      if (e.key === "Escape") onClose();
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Soutenir le projet"
+        className="relative max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-gold-300/25 bg-[#1b140e] p-5 text-left text-cream-100/80 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Fermer"
+          className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-gold-300/20 text-lg text-cream-100/70 transition-colors hover:border-gold-300/50 hover:text-gold-300"
+        >
+          ×
+        </button>
+        <h2 className="pr-8 font-display text-lg text-cream-50">
+          Soutenir le projet
+        </h2>
+
+        <div className="mt-4 rounded-xl border border-gold-300/20 bg-black/25 p-4 text-[0.75rem] leading-relaxed text-cream-100/75">
+          <p className="font-semibold text-cream-50">
+            Mobile Money — Bénin (Moov)
+          </p>
+          <p className="mt-2 font-mono text-[0.9rem] text-cream-100/90">
+            01 60 10 14 60
+          </p>
+          <CopyButton
+            value={MOOV_NUMBER}
+            label="Copier le numéro"
+            copiedLabel="Numéro copié"
+            className="btn-outline mt-3 text-[0.68rem]"
+          />
+          <p className="mt-3 text-cream-100/55">
+            Envoyez le montant par Moov Money au Bénin.
+          </p>
+        </div>
+
+        <div className="mt-3 rounded-xl border border-gold-300/20 bg-black/25 p-4 text-[0.75rem] leading-relaxed text-cream-100/75">
+          <p className="font-semibold text-cream-50">
+            USDT — BNB Smart Chain (BEP-20)
+          </p>
+          <p className="mt-2 break-all font-mono text-[0.7rem] text-cream-100/90">
+            {USDT_ADDRESS}
+          </p>
+          <CopyButton
+            value={USDT_ADDRESS}
+            label="Copier l'adresse"
+            copiedLabel="Adresse copiée"
+            className="btn-outline mt-3 text-[0.68rem]"
+          />
+          <p className="mt-3 text-cream-100/55">
+            Envoyez uniquement de l'USDT sur le réseau BNB Smart Chain
+            (BEP-20). Un autre réseau ou une autre crypto seront perdus.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Footer() {
+  const [donationOpen, setDonationOpen] = useState(false);
+
   return (
     <footer className="relative z-10 mt-auto border-t border-gold-300/10 px-5 py-6 text-cream-100/70 sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
@@ -96,48 +181,19 @@ export default function Footer() {
         <span className="text-[0.7rem] text-cream-100/45">
           Une invitation qui vient du cœur ♥
         </span>
-        <details className="w-full max-w-sm text-left sm:w-auto">
-          <summary className="btn-outline cursor-pointer list-none text-[0.72rem] [&::-webkit-details-marker]:hidden">
-            Soutenir le projet
-          </summary>
-          <div className="mt-3 rounded-2xl border border-gold-300/20 bg-black/20 p-4 text-[0.72rem] leading-relaxed text-cream-100/75">
-            <p className="font-semibold text-cream-50">
-              Mobile Money — Afrique (Moov)
-            </p>
-            <p className="mt-2 font-mono text-[0.85rem] text-cream-100/85">
-              01 60 10 14 60
-            </p>
-            <CopyButton
-              value={MOOV_NUMBER}
-              label="Copier le numéro"
-              copiedLabel="Numéro copié"
-              className="btn-outline mt-3 text-[0.68rem]"
-            />
-            <p className="mt-3 text-cream-100/55">
-              Envoyez le montant par Moov Money au Bénin.
-            </p>
-          </div>
-
-          <div className="mt-3 rounded-2xl border border-gold-300/20 bg-black/20 p-4 text-[0.72rem] leading-relaxed text-cream-100/75">
-            <p className="font-semibold text-cream-50">
-              USDT — BNB Smart Chain (BEP-20)
-            </p>
-            <p className="mt-2 break-all font-mono text-[0.68rem] text-cream-100/85">
-              {USDT_ADDRESS}
-            </p>
-            <CopyButton
-              value={USDT_ADDRESS}
-              label="Copier l'adresse"
-              copiedLabel="Adresse copiée"
-              className="btn-outline mt-3 text-[0.68rem]"
-            />
-            <p className="mt-3 text-cream-100/55">
-              Envoyez uniquement de l'USDT sur le réseau BNB Smart Chain
-              (BEP-20). Un autre réseau ou une autre crypto sera perdue.
-            </p>
-          </div>
-        </details>
+        <button
+          type="button"
+          onClick={() => setDonationOpen(true)}
+          className="btn-outline text-[0.72rem]"
+        >
+          Soutenir le projet
+        </button>
       </div>
+
+      <DonationModal
+        open={donationOpen}
+        onClose={() => setDonationOpen(false)}
+      />
     </footer>
   );
 }
