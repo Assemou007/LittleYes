@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Background from "./components/Background.jsx";
 import Experience from "./components/Experience.jsx";
-import Snowfall from "./components/Snowfall.jsx";
+import FloatingDecor from "./components/FloatingDecor.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./components/Home.jsx";
 import Topbar from "./components/Topbar.jsx";
 import { useMusic } from "./hooks/useMusic.js";
 import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion.js";
+import { getTheme } from "./lib/content.js";
 import { makeInviteLink, readInviteFromUrl } from "./lib/invite.js";
 
 const HOME_TITLE = "Un petit Oui — Une invitation à un date";
@@ -18,10 +19,14 @@ export default function App() {
     readInviteFromUrl() ? "invite" : "home",
   );
   const [created, setCreated] = useState(false);
+  const [homeTheme, setHomeTheme] = useState("noel");
   const focusHomeRef = useRef(false);
   const firstViewRef = useRef(true);
   const reducedMotion = usePrefersReducedMotion();
   const music = useMusic();
+  const decor = getTheme(
+    view === "invite" && invite ? invite.theme : homeTheme,
+  ).decor;
 
   useEffect(() => {
     document.title =
@@ -81,7 +86,7 @@ export default function App() {
   return (
     <div className="site-shell">
       <Background />
-      <Snowfall />
+      <FloatingDecor kind={decor} />
       <Topbar music={music} />
 
       <main className="relative z-10 flex flex-1 flex-col">
@@ -95,7 +100,12 @@ export default function App() {
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="flex w-full flex-1 flex-col"
             >
-              <Home onCreate={handleCreate} autoFocus={focusHomeRef.current} />
+              <Home
+                onCreate={handleCreate}
+                autoFocus={focusHomeRef.current}
+                theme={homeTheme}
+                onThemeChange={setHomeTheme}
+              />
             </motion.div>
           ) : (
             <motion.div

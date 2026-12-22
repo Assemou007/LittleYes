@@ -1,6 +1,8 @@
 import { motion } from "motion/react";
+import { getTheme } from "../lib/content.js";
 
 export default function NoReveal({ invite, onReplay, onYes, onEdit }) {
+  const theme = getTheme(invite.theme);
   return (
     <motion.article
       className="invite-card invite-card--no"
@@ -52,10 +54,7 @@ export default function NoReveal({ invite, onReplay, onYes, onEdit }) {
         transition={{ delay: 0.42, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       >
         <p className="no-note__label">Petit mot</p>
-        <p className="no-note__text">
-          Pas de rancune, promis. L'invitation reste sous le sapin, au cas où tu
-          changes d'avis.
-        </p>
+        <p className="no-note__text">{theme.noNote}</p>
       </motion.div>
 
       {invite.sender && (

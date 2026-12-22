@@ -1,5 +1,7 @@
 // Tout le contenu de l'invitation tient dans le lien : aucun serveur, aucune base de données.
 
+import { themeId } from "./content.js";
+
 export function cleanField(value, max = 60) {
   return (value || "").trim().replace(/\s+/g, " ").slice(0, max);
 }
@@ -23,6 +25,7 @@ export function makeInviteLink(invite) {
   if (invite.day) params.set("jour", invite.day);
   if (invite.time) params.set("heure", invite.time);
   if (invite.place) params.set("lieu", invite.place);
+  params.set("theme", themeId(invite.theme));
   return url.toString();
 }
 
@@ -43,6 +46,7 @@ export function readInviteFromUrl() {
     day,
     time,
     place: cleanField(params.get("lieu"), 80),
+    theme: themeId(params.get("theme")),
   };
 }
 

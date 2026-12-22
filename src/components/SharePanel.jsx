@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { makeInviteLink, makeWhatsAppLink } from "../lib/invite.js";
 import { BRAND } from "../lib/content.js";
+import { responsesEnabled } from "../lib/respond.js";
 
 function WhatsAppIcon() {
   return (
@@ -37,6 +39,8 @@ function ShareOptionsIcon() {
 
 export default function SharePanel({ invite, onEdit }) {
   const [status, setStatus] = useState("");
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrData, setQrData] = useState("");
   const [canNativeShare] = useState(
     () =>
       typeof navigator !== "undefined" &&
@@ -45,6 +49,26 @@ export default function SharePanel({ invite, onEdit }) {
 
   const link = makeInviteLink(invite);
   const whatsappLink = makeWhatsAppLink(invite);
+
+  useEffect(() => {
+    if (!qrOpen || qrData) return undefined;
+    let alive = true;
+    QRCode.toDataURL(link, {
+      margin: 1,
+      width: 440,
+      errorCorrectionLevel: "M",
+      color: { dark: "#3f1320", light: "#fff8ef" },
+    })
+      .then((url) => {
+        if (alive) setQrData(url);
+      })
+      .catch(() => {
+        if (alive) setQrOpen(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [qrOpen, qrData, link]);
 
   const copyLink = async () => {
     try {
@@ -114,7 +138,32 @@ export default function SharePanel({ invite, onEdit }) {
         {status}
       </p>
 
+      {qrOpen && (
+        <div className="share-qr">
+          {qrData ? (
+            <img
+              className="share-qr__img"
+              src={qrData}
+              alt={`QR code du lien vers l'invitation pour ${invite.recipient}`}
+            />
+          ) : (
+            <p className="share-qr__wait">Création du QR code…</p>
+          )}
+          <p className="share-qr__caption">
+            Scannez ce code pour ouvrir la carte sur un téléphone.
+          </p>
+        </div>
+      )}
+
       <div className="share-panel__more">
+        <button
+          className="link-soft"
+          type="button"
+          aria-expanded={qrOpen}
+          onClick={() => setQrOpen((open) => !open)}
+        >
+          {qrOpen ? "Masquer le QR code" : "Afficher le QR code"}
+        </button>
         {canNativeShare && (
           <button className="link-soft" type="button" onClick={nativeShare}>
             <ShareOptionsIcon />
@@ -130,6 +179,11 @@ export default function SharePanel({ invite, onEdit }) {
         Tout est contenu dans le lien : aucune donnée n'est enregistrée sur un
         serveur.
       </p>
+      {responsesEnabled && (
+        <p className="share-panel__note">
+          Les réponses « Oui » et « Non » vous seront transmises.
+        </p>
+      )}
     </div>
   );
 }

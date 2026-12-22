@@ -4,13 +4,8 @@ import NoReveal from "./NoReveal.jsx";
 import SharePanel from "./SharePanel.jsx";
 import YesReveal from "./YesReveal.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
-import {
-  DEFAULT_MESSAGE,
-  NO_LABELS,
-  QUESTION,
-  isNoFinal,
-  noLabel,
-} from "../lib/content.js";
+import { NO_LABELS, getTheme, isNoFinal, noLabel } from "../lib/content.js";
+import { responsesEnabled, sendAnswer } from "../lib/respond.js";
 
 const ENVELOPE_MS = 1900;
 
@@ -21,7 +16,7 @@ function hintFor(clicks) {
   return "Tu peux aussi refuser. Clique pour confirmer.";
 }
 
-function EnvelopeStep({ invite, onOpen }) {
+function EnvelopeStep({ invite, theme, onOpen }) {
   return (
     <div className="envelope-scene">
       <p className="eyebrow-row justify-center">
@@ -29,7 +24,7 @@ function EnvelopeStep({ invite, onOpen }) {
         <span aria-hidden="true">♥</span>
         {invite.sender
           ? `De la part de ${invite.sender}`
-          : "Une lettre au pied du sapin"}
+          : theme.envelopeKicker}
         <span aria-hidden="true">♥</span>
         <span className="eyebrow-rule eyebrow-rule--right" aria-hidden="true" />
       </p>
@@ -60,7 +55,7 @@ function EnvelopeStep({ invite, onOpen }) {
   );
 }
 
-function QuestionStep({ invite, reducedMotion, onYes, onNo }) {
+function QuestionStep({ invite, theme, reducedMotion, onYes, onNo }) {
   const [noClicks, setNoClicks] = useState(0);
   const final = isNoFinal(noClicks);
 
@@ -95,10 +90,10 @@ function QuestionStep({ invite, reducedMotion, onYes, onNo }) {
       </div>
 
       <p className="invite-card__message">
-        {invite.message || DEFAULT_MESSAGE}
+        {invite.message || theme.defaultMessage}
       </p>
 
-      <p className="invite-card__question">{QUESTION}</p>
+      <p className="invite-card__question">{theme.question}</p>
 
       <div className="answer-zone">
         <motion.button
@@ -136,6 +131,13 @@ function QuestionStep({ invite, reducedMotion, onYes, onNo }) {
         {hintFor(noClicks)}
       </p>
 
+      {responsesEnabled && (
+        <p className="answer-privacy">
+          Ta réponse sera transmise à{" "}
+          {invite.sender || "la personne qui t'invite"}.
+        </p>
+      )}
+
       {invite.sender && (
         <p className="invite-card__sign">— {invite.sender}</p>
       )}
@@ -145,6 +147,7 @@ function QuestionStep({ invite, reducedMotion, onYes, onNo }) {
 
 export default function Experience({ invite, created, onEdit }) {
   const reducedMotion = usePrefersReducedMotion();
+  const theme = getTheme(invite.theme);
   const [phase, setPhase] = useState(reducedMotion ? "question" : "envelope");
   const [round, setRound] = useState(0);
 
@@ -157,6 +160,16 @@ export default function Experience({ invite, created, onEdit }) {
   const replay = () => {
     setRound((value) => value + 1);
     setPhase(reducedMotion ? "question" : "envelope");
+  };
+
+  const answerYes = () => {
+    sendAnswer(invite, "yes");
+    setPhase("yes");
+  };
+
+  const answerNo = () => {
+    sendAnswer(invite, "no");
+    setPhase("no");
   };
 
   const announcement =
@@ -193,6 +206,7 @@ export default function Experience({ invite, created, onEdit }) {
             >
               <EnvelopeStep
                 invite={invite}
+                theme={theme}
                 onOpen={() => setPhase("question")}
               />
             </motion.div>
@@ -203,9 +217,10 @@ export default function Experience({ invite, created, onEdit }) {
               <QuestionStep
                 key={round}
                 invite={invite}
+                theme={theme}
                 reducedMotion={reducedMotion}
-                onYes={() => setPhase("yes")}
-                onNo={() => setPhase("no")}
+                onYes={answerYes}
+                onNo={answerNo}
               />
             </motion.div>
           )}
@@ -226,7 +241,7 @@ export default function Experience({ invite, created, onEdit }) {
               <NoReveal
                 invite={invite}
                 onReplay={replay}
-                onYes={() => setPhase("yes")}
+                onYes={answerYes}
                 onEdit={onEdit}
               />
             </motion.div>

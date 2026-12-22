@@ -1,9 +1,10 @@
-import { DEFAULT_MESSAGE, QUESTION } from "../lib/content.js";
+import { getTheme } from "../lib/content.js";
 import { formatWhen } from "../lib/invite.js";
 
 export default function InvitationPreview({ invite }) {
+  const theme = getTheme(invite.theme);
   const name = invite.recipient || "Camille";
-  const message = invite.message || DEFAULT_MESSAGE;
+  const message = invite.message || theme.defaultMessage;
   const when = formatWhen(invite.day, invite.time);
 
   return (
@@ -34,7 +35,7 @@ export default function InvitationPreview({ invite }) {
           <span>♥</span>
         </div>
         <p className="preview-card__message">{message}</p>
-        <p className="preview-card__question">{QUESTION}</p>
+        <p className="preview-card__question">{theme.question}</p>
         <div className="preview-card__answers" aria-hidden="true">
           <span className="preview-card__yes">
             Oui <span>♥</span>

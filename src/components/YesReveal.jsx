@@ -1,4 +1,6 @@
 import { motion } from "motion/react";
+import { downloadCalendar } from "../lib/calendar.js";
+import { fillName, getTheme } from "../lib/content.js";
 import { formatWhen, hasDateDetails } from "../lib/invite.js";
 
 const BURST = Array.from({ length: 16 }, (_, index) => {
@@ -19,6 +21,7 @@ export default function YesReveal({
   onReplay,
   onEdit,
 }) {
+  const theme = getTheme(invite.theme);
   const when = formatWhen(invite.day, invite.time);
   const details = hasDateDetails(invite);
 
@@ -82,7 +85,7 @@ export default function YesReveal({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.28, duration: 0.5 }}
       >
-        Tu viens de m'offrir le plus beau cadeau avant l'heure, {invite.recipient}.
+        {fillName(theme.yesLine, invite.recipient)}
       </motion.p>
 
       {details ? (
@@ -92,7 +95,7 @@ export default function YesReveal({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="date-ticket__label">Notre date de Noël</p>
+          <p className="date-ticket__label">{theme.ticketLabel}</p>
           {when && (
             <div className="date-ticket__row">
               <span className="date-ticket__key">Quand</span>
@@ -104,6 +107,15 @@ export default function YesReveal({
               <span className="date-ticket__key">Où</span>
               <span className="date-ticket__value">{invite.place}</span>
             </div>
+          )}
+          {invite.day && (
+            <button
+              type="button"
+              className="btn-ticket"
+              onClick={() => downloadCalendar(invite)}
+            >
+              Ajouter à mon calendrier
+            </button>
           )}
         </motion.div>
       ) : (

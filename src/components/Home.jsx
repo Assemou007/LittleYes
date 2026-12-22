@@ -4,8 +4,8 @@ import InvitationPreview from "./InvitationPreview.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import {
   MESSAGE_MAX,
-  MESSAGE_PLACEHOLDER,
-  DATE_PLACEHOLDER,
+  THEME_LIST,
+  getTheme,
 } from "../lib/content.js";
 import { cleanField, cleanMessage } from "../lib/invite.js";
 
@@ -25,7 +25,13 @@ const item = {
   },
 };
 
-export default function Home({ onCreate, autoFocus = false }) {
+export default function Home({
+  onCreate,
+  autoFocus = false,
+  theme: themeKey = "noel",
+  onThemeChange,
+}) {
+  const theme = getTheme(themeKey);
   const [recipient, setRecipient] = useState("");
   const [sender, setSender] = useState("");
   const [message, setMessage] = useState("");
@@ -42,6 +48,7 @@ export default function Home({ onCreate, autoFocus = false }) {
     day,
     time,
     place: cleanField(place, 80),
+    theme: themeKey,
   };
 
   useEffect(() => {
@@ -86,7 +93,7 @@ export default function Home({ onCreate, autoFocus = false }) {
             variants={item}
             className="mt-5 max-w-xl text-[0.95rem] leading-7 text-cream-100/70"
           >
-            Crée une carte animée pour inviter quelqu'un à un date de Noël. Un
+            Crée une carte animée pour inviter quelqu'un à {theme.intro}. Un
             prénom, quelques mots, un lien à envoyer. À elle ou à lui de
             répondre…
           </motion.p>
@@ -96,6 +103,30 @@ export default function Home({ onCreate, autoFocus = false }) {
             onSubmit={handleSubmit}
             className="invite-form mt-8"
           >
+            <div className="field">
+              <span className="field-label" id="theme-label">
+                L'occasion
+              </span>
+              <div
+                className="theme-picker"
+                role="radiogroup"
+                aria-labelledby="theme-label"
+              >
+                {THEME_LIST.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={themeKey === item.id}
+                    className={`theme-pill${themeKey === item.id ? " is-active" : ""}`}
+                    onClick={() => onThemeChange?.(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="field">
               <label className="field-label" htmlFor="recipient">
                 Pour qui ? <span className="field-required">obligatoire</span>
@@ -140,7 +171,7 @@ export default function Home({ onCreate, autoFocus = false }) {
                   className="field-input"
                   maxLength={80}
                   autoComplete="off"
-                  placeholder={DATE_PLACEHOLDER}
+                  placeholder={theme.placeholderPlace}
                   value={place}
                   onChange={(event) => setPlace(event.target.value)}
                 />
@@ -162,7 +193,7 @@ export default function Home({ onCreate, autoFocus = false }) {
                 rows={3}
                 className="field-input field-textarea"
                 maxLength={MESSAGE_MAX}
-                placeholder={MESSAGE_PLACEHOLDER}
+                placeholder={theme.placeholderMessage}
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
               />
