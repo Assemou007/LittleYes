@@ -1,3 +1,27 @@
+import { useState } from "react";
+
+const USDT_ADDRESS = "0x902e5E8751CE7DdF9c7903BB7FB3ed965BbcAfca";
+
+function CopyAddressButton({ className }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(USDT_ADDRESS);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <button type="button" onClick={copy} className={className}>
+      {copied ? "Adresse copiée" : "Copier l'adresse"}
+    </button>
+  );
+}
+
 const LINKS = [
   {
     label: "GitHub",
@@ -71,12 +95,24 @@ export default function Footer() {
         <span className="text-[0.7rem] text-cream-100/45">
           Une invitation qui vient du cœur ♥
         </span>
-        <a
-          href="mailto:calosai007@gmail.com?subject=Soutenir%20le%20projet%20Un%20petit%20Oui"
-          className="btn-outline text-[0.72rem]"
-        >
-          Soutenir le projet
-        </a>
+        <details className="w-full max-w-sm text-left sm:w-auto">
+          <summary className="btn-outline cursor-pointer list-none text-[0.72rem] [&::-webkit-details-marker]:hidden">
+            Soutenir le projet
+          </summary>
+          <div className="mt-3 rounded-2xl border border-gold-300/20 bg-black/20 p-4 text-[0.72rem] leading-relaxed text-cream-100/75">
+            <p className="font-semibold text-cream-50">
+              USDT — BNB Smart Chain (BEP-20)
+            </p>
+            <p className="mt-2 break-all font-mono text-[0.68rem] text-cream-100/85">
+              {USDT_ADDRESS}
+            </p>
+            <CopyAddressButton className="btn-outline mt-3 text-[0.68rem]" />
+            <p className="mt-3 text-cream-100/55">
+              Envoyez uniquement de l'USDT sur le réseau BNB Smart Chain
+              (BEP-20). Un autre réseau ou une autre crypto sera perdue.
+            </p>
+          </div>
+        </details>
       </div>
     </footer>
   );
