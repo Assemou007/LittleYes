@@ -45,6 +45,27 @@ export async function kvSet(key, value, ttlSeconds) {
   await command(["SET", key, value, "EX", ttlSeconds]);
 }
 
+// Pose la clé seulement si elle n'existe pas (SET NX).
+// Renvoie true si c'est nous qui l'avons posée, false si elle existait déjà.
+export async function kvClaim(key, ttlSeconds) {
+  if (MEMORY) {
+    const entry = memory.get(key);
+    if (entry && entry.until >= Date.now()) return false;
+    memory.set(key, { value: "1", until: Date.now() + ttlSeconds * 1000 });
+    return true;
+  }
+  const result = await command(["SET", key, "1", "NX", "EX", ttlSeconds]);
+  return result === "OK";
+}
+
+export async function kvDelete(key) {
+  if (MEMORY) {
+    memory.delete(key);
+    return;
+  }
+  await command(["DEL", key]);
+}
+
 export async function kvGet(key) {
   if (MEMORY) {
     const entry = memory.get(key);

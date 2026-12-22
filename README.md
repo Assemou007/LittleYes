@@ -71,7 +71,7 @@ Fonctionnement :
 
 1. À la création de la carte, le navigateur envoie l'adresse à la fonction Vercel `/api/invite`. Elle la range dans [Upstash Redis](https://upstash.com) (offre gratuite) sous un code court et au hasard, valable un an, puis renvoie ce code.
 2. Le lien contient ce code (paramètre `cle`), par exemple `?pour=Camille&de=Alex&cle=k7m2pq9xr4td&theme=noel`.
-3. Quand la personne répond, le navigateur appelle `/api/answer` avec le code. La fonction retrouve l'adresse, puis envoie l'e-mail par [FlowForm](https://flowform.to), un service gratuit sans compte. L'adresse n'est jamais renvoyée au navigateur.
+3. Quand la personne répond, le navigateur appelle `/api/answer` avec le code. La fonction retrouve l'adresse, réserve le code (une carte ne reçoit qu'une seule réponse ; les suivantes sont refusées avec le statut 409), puis envoie l'e-mail par [FlowForm](https://flowform.to), un service gratuit sans compte. L'adresse n'est jamais renvoyée au navigateur.
 4. Sans e-mail (donc sans code), rien n'est envoyé, sauf si `VITE_RESPONSE_WEBHOOK_URL` est défini.
 
 Mise en place sur Vercel (une seule fois) :

@@ -1,11 +1,13 @@
 // POST /api/answer  { code, pour, de, reponse, occasion, jour, heure, lieu }  ->  { ok: true }
 // Retrouve l'e-mail de l'expéditeur sous le code, puis envoie la réponse par FlowForm.
-// L'adresse n'est jamais renvoyée au navigateur.
+// - Une carte ne répond qu'une fois : la clé « used:{code} » est posée de façon atomique.
+// - L'adresse de l'expéditeur n'est jamais renvoyée au navigateur.
 
-import { kvGet, kvReady } from "./_kv.js";
+import { kvClaim, kvDelete, kvGet, kvReady } from "./_kv.js";
 
 const FLOWFORM = (process.env.FLOWFORM_URL || "https://flowform.to/").trim();
 const CODE_RE = /^[23456789abcdefghjkmnpqrstuvwxyz]{12}$/;
+const TTL_SECONDS = 365 * 24 * 60 * 60;
 
 function clean(value, max = 60) {
   return String(value || "")
@@ -46,6 +48,18 @@ export async function POST(request) {
     return Response.json({ error: "fields" }, { status: 400 });
   }
 
+  // Une seule réponse par carte : on réserve le code avant l'envoi.
+  const usedKey = `used:${code}`;
+  let claimed = false;
+  try {
+    claimed = await kvClaim(usedKey, TTL_SECONDS);
+  } catch {
+    return Response.json({ error: "unavailable" }, { status: 503 });
+  }
+  if (!claimed) {
+    return Response.json({ error: "already" }, { status: 409 });
+  }
+
   const subject = `Un petit Oui : ${pour} a répondu ${label}`;
   const fields = {
     pour,
@@ -57,8 +71,9 @@ export async function POST(request) {
     lieu: clean(body?.lieu, 80),
   };
 
+  let sent = false;
   try {
-    const sent = await fetch(`${FLOWFORM}${encodeURIComponent(email)}`, {
+    const response = await fetch(`${FLOWFORM}${encodeURIComponent(email)}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -66,10 +81,18 @@ export async function POST(request) {
       },
       body: JSON.stringify({ _subject: subject, _gotcha: "", ...fields }),
     });
-    if (!sent.ok) {
-      return Response.json({ error: "send" }, { status: 502 });
-    }
+    sent = response.ok;
   } catch {
+    sent = false;
+  }
+
+  if (!sent) {
+    // L'envoi a échoué : on libère le code pour qu'un nouvel essai soit possible.
+    try {
+      await kvDelete(usedKey);
+    } catch {
+      // Rien de plus à faire.
+    }
     return Response.json({ error: "send" }, { status: 502 });
   }
 
