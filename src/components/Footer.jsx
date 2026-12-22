@@ -47,7 +47,7 @@ export default function Footer() {
             Un petit Oui
           </span>
           <span className="text-[0.72rem] text-cream-100/55">
-            Créé par Carlos Assemou — fait avec ♥
+            Créé par Calos Assemou — fait avec ♥
           </span>
         </div>
 
