@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import usdtQr from "../assets/usdt-qr.svg";
 
 const USDT_ADDRESS = "0x902e5E8751CE7DdF9c7903BB7FB3ed965BbcAfca";
 const MOOV_NUMBER = "0160101460";
@@ -127,6 +128,11 @@ function DonationModal({ open, onClose }) {
           <p className="font-semibold text-cream-50">
             USDT — BNB Smart Chain (BEP-20)
           </p>
+          <img
+            src={usdtQr}
+            alt="QR code de l'adresse USDT"
+            className="mx-auto mt-3 h-44 w-44 rounded-xl bg-white p-2"
+          />
           <p className="mt-2 break-all font-mono text-[0.7rem] text-cream-100/90">
             {USDT_ADDRESS}
           </p>
