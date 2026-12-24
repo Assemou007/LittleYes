@@ -182,6 +182,7 @@
   min-height: 100dvh;
   flex-direction: column;
   overflow-x: clip;
+  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
 }
 
 .ambient {
