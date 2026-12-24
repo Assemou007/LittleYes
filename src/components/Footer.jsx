@@ -152,9 +152,33 @@ function DonationModal({ open, onClose }) {
   );
 }
 
-export default function Footer() {
+export function SupportDock() {
   const [donationOpen, setDonationOpen] = useState(false);
 
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setDonationOpen(true)}
+        className="support-dock"
+        aria-haspopup="dialog"
+        aria-label="Soutenir le projet"
+      >
+        <span className="support-dock__heart" aria-hidden="true">
+          ♥
+        </span>
+        <span>Soutenir</span>
+        <span className="hidden sm:inline">le projet</span>
+      </button>
+      <DonationModal
+        open={donationOpen}
+        onClose={() => setDonationOpen(false)}
+      />
+    </>
+  );
+}
+
+export default function Footer() {
   return (
     <footer className="relative z-10 mt-auto border-t border-gold-300/10 px-5 py-6 text-cream-100/70 sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
@@ -183,23 +207,9 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-5 flex max-w-7xl flex-col items-center gap-2 border-t border-gold-300/10 pt-4 text-center sm:flex-row sm:justify-between sm:text-left">
-        <span className="text-[0.7rem] text-cream-100/45">
-          Une invitation qui vient du cœur ♥
-        </span>
-        <button
-          type="button"
-          onClick={() => setDonationOpen(true)}
-          className="btn-outline text-[0.72rem]"
-        >
-          Soutenir le projet
-        </button>
-      </div>
-
-      <DonationModal
-        open={donationOpen}
-        onClose={() => setDonationOpen(false)}
-      />
+      <p className="mx-auto mt-5 max-w-7xl border-t border-gold-300/10 pt-4 text-center text-[0.7rem] text-cream-100/45">
+        Une invitation qui vient du cœur ♥
+      </p>
     </footer>
   );
 }

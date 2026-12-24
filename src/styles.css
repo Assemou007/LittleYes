@@ -1911,3 +1911,46 @@
     transform: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Bouton Soutenir (flottant, discret)                                 */
+/* ------------------------------------------------------------------ */
+
+.support-dock {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid rgba(230, 194, 131, 0.4);
+  border-radius: 999px;
+  background: rgba(23, 7, 16, 0.72);
+  color: var(--color-cream-100);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.support-dock:hover {
+  transform: translateY(-2px);
+  border-color: rgba(230, 194, 131, 0.75);
+  background: rgba(230, 194, 131, 0.16);
+  color: var(--color-cream-50);
+}
+
+.support-dock__heart {
+  color: var(--color-gold-300);
+  font-size: 0.8rem;
+  line-height: 1;
+}
